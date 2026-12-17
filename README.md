@@ -131,11 +131,11 @@ Once running, you can use these keyboard shortcuts in the terminal UI:
 
 ctrlSPEAK uses open-source speech recognition models:
 
-- **Parakeet 0.6B (MLX)** (default): `mlx-community/parakeet-tdt-0.6b-v3` model optimized for Apple Silicon. Recommended for most users on M1/M2/M3 Macs.
+- **Parakeet 0.6B (MLX)**: `mlx-community/parakeet-tdt-0.6b-v3` model optimized for Apple Silicon. Loads without a Hugging Face account. ctrlSPEAK falls back to it when it cannot download Cohere.
 - **Canary**: NVIDIA NeMo's `nvidia/canary-1b-flash` multilingual model (En, De, Fr, Es) with punctuation, but can be slower. Requires `requirements-nvidia.txt`.
 - **Canary (180M)**: NVIDIA NeMo's `nvidia/canary-180m-flash` multilingual model, smaller and less accurate. Requires `requirements-nvidia.txt`.
 - **Whisper** (optional): OpenAI's `openai/whisper-large-v3` model. A fast, accurate, and powerful model that includes excellent punctuation and capitalization. Requires `requirements-whisper.txt`.
-- **Cohere**: The default Cohere shortcut maps to the Apple Silicon MLX backend. Use `cohere` or the `--cohere` shortcut. Requires `requirements-cohere-mlx.txt`.
+- **Cohere** (default): `CohereLabs/cohere-transcribe-03-2026` on the Apple Silicon MLX backend. Use `cohere` or the `--cohere` shortcut. Requires `requirements-cohere-mlx.txt`. The weights are gated: accept the terms on the [model page](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026), then run `hf auth login`. Without access, ctrlSPEAK loads Parakeet and tells you how to unlock Cohere.
 - **Cohere (reference backend)**: The direct PyTorch/Transformers implementation remains in the repo as a reference path for development and comparison. It runs CPU-first and requires `requirements-cohere.txt`, but it is not exposed as a normal model shortcut.
 - **Nemotron (Streaming)** [Experimental]: NVIDIA's `nvidia/nemotron-speech-streaming-en-0.6b` streaming model with real-time transcription. Text appears as you speak. Requires `requirements-nvidia.txt`.
 
@@ -155,7 +155,7 @@ This will output a list of the available model aliases and their corresponding H
 
 ### Apple Silicon (MLX) Acceleration
 
-For users on Apple Silicon (M1/M2/M3 Macs), an optimized version of the Parakeet model is available using Apple's MLX framework. This is the default model and provides a significant performance boost.
+For users on Apple Silicon (M1/M2/M3 Macs), the default Cohere model and the Parakeet model both run on Apple's MLX framework for a significant performance boost.
 
 ## Model Selection
 
@@ -163,11 +163,11 @@ You can select a model using the `--model` flag. You can use either the full mod
 
 **Short Names:**
 
-*   `parakeet`: Parakeet 0.6B optimized for Apple Silicon (MLX). (Default)
+*   `parakeet`: Parakeet 0.6B optimized for Apple Silicon (MLX).
 *   `canary`: NVIDIA's Canary 1B Flash model.
 *   `canary-180m`: NVIDIA's Canary 180M Flash model.
 *   `whisper`: OpenAI's Whisper v3 model.
-*   `cohere`: Cohere Transcribe on the Apple Silicon MLX backend. Recommended Cohere shortcut.
+*   `cohere`: Cohere Transcribe on the Apple Silicon MLX backend. (Default)
 *   `nemotron`: NVIDIA's Nemotron streaming model. [Experimental]
 
 **Full Model URL:**
@@ -182,12 +182,12 @@ This will download and use the specified model.
 
 ```bash
 # Using Homebrew installation
-ctrlspeak --model parakeet  # Default
+ctrlspeak --model parakeet       # Parakeet on MLX, no Hugging Face login needed
 ctrlspeak --model canary         # Multilingual with punctuation
 ctrlspeak --model canary-180m    # The smaller Canary model
 ctrlspeak --model canary-v2
 ctrlspeak --model whisper        # OpenAI's model
-ctrlspeak --cohere               # Shortcut for Cohere on MLX
+ctrlspeak --cohere               # Shortcut for Cohere on MLX (default)
 ctrlspeak --model cohere         # Cohere Transcribe on MLX
 ctrlspeak --model parakeet-mlx   # MLX-accelerated model
 ctrlspeak --model nemotron       # Streaming (experimental)
@@ -247,7 +247,7 @@ rm ~/.ctrlspeak/history.db
 ctrlspeak [OPTIONS]
 
 Options:
-  --model MODEL           Select speech recognition model (default: parakeet)
+  --model MODEL           Select speech recognition model (default: cohere)
   --list-models           Show all available models
   --no-history            Disable transcription history saving
   --history-db PATH       Custom path for history database
@@ -267,13 +267,13 @@ Examples:
 
 ## Models Tested
 
-1. **Parakeet 0.6B (NVIDIA)** - `nvidia/parakeet-tdt-0.6b-v3` (Default)
+1. **Parakeet 0.6B (NVIDIA)** - `nvidia/parakeet-tdt-0.6b-v3`
 2. **Parakeet 1.1B (NVIDIA)** - `nvidia/parakeet-tdt-1.1b`
 3. **Canary (NVIDIA)** - `nvidia/canary-1b-flash`
 4. **Canary (NVIDIA)** - `nvidia/canary-180m-flash`
 5. **Canary (NVIDIA)** - `nvidia/canary-1b-v2`
 6. **Whisper (OpenAI)** - `openai/whisper-large-v3`
-7. **Cohere (Apple Silicon MLX)** - `CohereLabs/cohere-transcribe-03-2026`
+7. **Cohere (Apple Silicon MLX)** - `CohereLabs/cohere-transcribe-03-2026` (Default)
 8. **Nemotron (NVIDIA)** - `nvidia/nemotron-speech-streaming-en-0.6b` [Experimental, Streaming]
 
 ## Performance Comparison
@@ -300,7 +300,7 @@ The **Nemotron** model uses real-time streaming transcription where text appears
 - **Streaming (Nemotron)**: Text appears incrementally during speech. Lower accuracy due to limited context - may miss or misinterpret phrases.
 - **Batch (Parakeet, etc.)**: Transcription happens after recording stops. Higher accuracy because the model has the full audio context.
 
-For most users, **Parakeet MLX** (default) provides the best balance of speed and accuracy.
+For most users, the default **Cohere MLX** model or **Parakeet MLX** provides the best balance of speed and accuracy.
 
 ## Permissions
 

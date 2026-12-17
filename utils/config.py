@@ -8,6 +8,13 @@ import logging
 
 logger = logging.getLogger("ctrlspeak.config")
 
+# Model used when the user has not chosen one.
+DEFAULT_MODEL = "cohere"
+# Model loaded when DEFAULT_MODEL cannot be downloaded (Cohere's weights are gated on Hugging Face).
+FALLBACK_MODEL = "parakeet"
+# Earlier releases saved this default into every config on first run.
+PREVIOUS_DEFAULT_MODEL = "parakeet"
+
 def get_config_path():
     """Get the path to the configuration file."""
     config_dir = os.path.expanduser("~/.config/ctrlspeak")
@@ -29,7 +36,8 @@ def load_config():
     return {
         "first_run_completed": False,
         "last_run": None,
-        "preferred_model": "parakeet"
+        "preferred_model": DEFAULT_MODEL,
+        "default_model": DEFAULT_MODEL,
     }
 
 def save_config(config):
@@ -56,7 +64,17 @@ def mark_first_run_complete():
 def get_preferred_model():
     """Get the preferred model from config, with migration for deprecated models."""
     config = load_config()
-    preferred = config.get("preferred_model", "parakeet")
+    preferred = config.get("preferred_model", DEFAULT_MODEL)
+
+    # One-time switch to the new default for configs that hold the old default.
+    # After the switch, a user who picks the old default again keeps it.
+    if config.get("default_model") != DEFAULT_MODEL:
+        if preferred == PREVIOUS_DEFAULT_MODEL:
+            logger.info(f"Switching preferred model from '{preferred}' to new default '{DEFAULT_MODEL}'")
+            preferred = DEFAULT_MODEL
+            config["preferred_model"] = preferred
+        config["default_model"] = DEFAULT_MODEL
+        save_config(config)
 
     # Migration map for deprecated models
     DEPRECATED_MODELS = {

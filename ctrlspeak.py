@@ -20,7 +20,13 @@ from rich.panel import Panel
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from cli import parse_args_only
-from utils.config import is_first_run, mark_first_run_complete, set_preferred_model
+from utils.config import (
+    is_first_run,
+    mark_first_run_complete,
+    set_preferred_model,
+    DEFAULT_MODEL,
+    FALLBACK_MODEL,
+)
 
 import state
 from state import console, KNOWN_MODELS
@@ -54,6 +60,13 @@ def find_cached_models():
     return cached
 
 
+def _is_gated_default_model_error(error):
+    """True when the default model failed because Hugging Face refused access to its gated weights."""
+    from huggingface_hub.utils import GatedRepoError
+
+    return state.model_type == DEFAULT_MODEL and isinstance(error.__cause__, GatedRepoError)
+
+
 def run_app(args):
     """Run application with Textual UI"""
     import threading
@@ -62,7 +75,7 @@ def run_app(args):
     from models.registry import get_model_metadata
     from utils.keyboard_shortcuts import KeyboardShortcutManager
     from utils.audio import AudioManager
-    from model_loader import get_model
+    from model_loader import get_model, ModelLoadError
     from transcription import transcription_worker
     from hotkeys import on_activate
     from ui import CtrlSpeakApp, AppState
@@ -147,6 +160,25 @@ def run_app(args):
 
         try:
             state.stt_model = get_model()
+        except ModelLoadError as e:
+            if not _is_gated_default_model_error(e):
+                console.print(f"[bold red]Failed to load STT model: {e}[/bold red]")
+                return 1
+            console.print(
+                f"[bold yellow]The {DEFAULT_MODEL} model needs Hugging Face access. "
+                f"Loading {FALLBACK_MODEL} for this session.[/bold yellow]\n"
+                f"To use {DEFAULT_MODEL}: accept the terms at "
+                f"https://huggingface.co/{get_model_metadata(DEFAULT_MODEL).repo_id}, "
+                "then run `hf auth login` and restart ctrlspeak."
+            )
+            model_type_arg = FALLBACK_MODEL
+            state.model_type = FALLBACK_MODEL
+            app_state.selected_model = FALLBACK_MODEL
+            try:
+                state.stt_model = get_model()
+            except Exception as fallback_error:
+                console.print(f"[bold red]Failed to load STT model: {fallback_error}[/bold red]")
+                return 1
         except Exception as e:
             console.print(f"[bold red]Failed to load STT model: {e}[/bold red]")
             return 1

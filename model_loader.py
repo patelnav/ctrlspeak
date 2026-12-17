@@ -54,7 +54,9 @@ def get_model():
             if state.DEBUG_MODE:
                 import traceback
                 traceback.print_exc()
-            raise ModelLoadError(error_msg)
+            # Drop the unloaded instance so a later get_model() call can load another model.
+            state.stt_model = None
+            raise ModelLoadError(error_msg) from e
 
         end_time = time.time()
         state.model_loaded = True
