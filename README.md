@@ -39,6 +39,7 @@
 ```bash
 # Basic installation (MLX models only)
 brew tap patelnav/ctrlspeak
+brew trust patelnav/ctrlspeak   # Homebrew needs this for third-party taps
 brew install ctrlspeak
 
 # Recommended: Full installation with all model support
