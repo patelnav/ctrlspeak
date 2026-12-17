@@ -9,11 +9,9 @@ import logging
 logger = logging.getLogger("ctrlspeak.config")
 
 # Model used when the user has not chosen one.
-DEFAULT_MODEL = "cohere"
-# Model loaded when DEFAULT_MODEL cannot be downloaded (Cohere's weights are gated on Hugging Face).
-FALLBACK_MODEL = "parakeet"
-# Earlier releases saved this default into every config on first run.
-PREVIOUS_DEFAULT_MODEL = "parakeet"
+DEFAULT_MODEL = "cohere-nano"
+# Defaults of earlier releases. Each release saved its default into the config.
+PREVIOUS_DEFAULT_MODELS = {"parakeet", "cohere"}
 
 def get_config_path():
     """Get the path to the configuration file."""
@@ -69,7 +67,7 @@ def get_preferred_model():
     # One-time switch to the new default for configs that hold the old default.
     # After the switch, a user who picks the old default again keeps it.
     if config.get("default_model") != DEFAULT_MODEL:
-        if preferred == PREVIOUS_DEFAULT_MODEL:
+        if preferred in PREVIOUS_DEFAULT_MODELS:
             logger.info(f"Switching preferred model from '{preferred}' to new default '{DEFAULT_MODEL}'")
             preferred = DEFAULT_MODEL
             config["preferred_model"] = preferred

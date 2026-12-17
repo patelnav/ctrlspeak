@@ -87,6 +87,9 @@ pip install -r requirements-nvidia.txt
 # For Whisper model support (optional)
 pip install -r requirements-whisper.txt
 
+# For Cohere Nano, the default model
+pip install -r requirements-cohere-nano.txt
+
 # For Cohere on Apple Silicon / MLX (optional)
 pip install -r requirements-cohere-mlx.txt
 
@@ -132,11 +135,12 @@ Once running, you can use these keyboard shortcuts in the terminal UI:
 
 ctrlSPEAK uses open-source speech recognition models:
 
-- **Parakeet 0.6B (MLX)**: `mlx-community/parakeet-tdt-0.6b-v3` model optimized for Apple Silicon. Loads without a Hugging Face account. ctrlSPEAK falls back to it when it cannot download Cohere.
+- **Parakeet 0.6B (MLX)**: `mlx-community/parakeet-tdt-0.6b-v3` model optimized for Apple Silicon. Loads fastest at startup.
 - **Canary**: NVIDIA NeMo's `nvidia/canary-1b-flash` multilingual model (En, De, Fr, Es) with punctuation, but can be slower. Requires `requirements-nvidia.txt`.
 - **Canary (180M)**: NVIDIA NeMo's `nvidia/canary-180m-flash` multilingual model, smaller and less accurate. Requires `requirements-nvidia.txt`.
 - **Whisper** (optional): OpenAI's `openai/whisper-large-v3` model. A fast, accurate, and powerful model that includes excellent punctuation and capitalization. Requires `requirements-whisper.txt`.
-- **Cohere** (default): `CohereLabs/cohere-transcribe-03-2026` on the Apple Silicon MLX backend. Use `cohere` or the `--cohere` shortcut. Requires `requirements-cohere-mlx.txt`. The weights are gated: accept the terms on the [model page](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026), then run `hf auth login`. Without access, ctrlSPEAK loads Parakeet and tells you how to unlock Cohere.
+- **Cohere Nano** (default): `CohereLabs/cohere-transcribe-2.0-nano`, Cohere's 450M-parameter model, on the Apple GPU through Transformers. Use `cohere-nano`. Requires `requirements-cohere-nano.txt`. No Hugging Face login needed.
+- **Cohere**: `CohereLabs/cohere-transcribe-03-2026` on the Apple Silicon MLX backend. Use `cohere` or the `--cohere` shortcut. Requires `requirements-cohere-mlx.txt`. The weights are gated: accept the terms on the [model page](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026), then run `hf auth login`.
 - **Cohere (reference backend)**: The direct PyTorch/Transformers implementation remains in the repo as a reference path for development and comparison. It runs CPU-first and requires `requirements-cohere.txt`, but it is not exposed as a normal model shortcut.
 - **Nemotron (Streaming)** [Experimental]: NVIDIA's `nvidia/nemotron-speech-streaming-en-0.6b` streaming model with real-time transcription. Text appears as you speak. Requires `requirements-nvidia.txt`.
 
@@ -156,7 +160,7 @@ This will output a list of the available model aliases and their corresponding H
 
 ### Apple Silicon (MLX) Acceleration
 
-For users on Apple Silicon (M1/M2/M3 Macs), the default Cohere model and the Parakeet model both run on Apple's MLX framework for a significant performance boost.
+For users on Apple Silicon (M1/M2/M3 Macs), the default Cohere Nano model runs on the Apple GPU, and the Parakeet and Cohere models run on Apple's MLX framework.
 
 ## Model Selection
 
@@ -168,7 +172,8 @@ You can select a model using the `--model` flag. You can use either the full mod
 *   `canary`: NVIDIA's Canary 1B Flash model.
 *   `canary-180m`: NVIDIA's Canary 180M Flash model.
 *   `whisper`: OpenAI's Whisper v3 model.
-*   `cohere`: Cohere Transcribe on the Apple Silicon MLX backend. (Default)
+*   `cohere-nano`: Cohere Transcribe 2.0 Nano on the Apple GPU. (Default)
+*   `cohere`: Cohere Transcribe 03-2026 on the Apple Silicon MLX backend.
 *   `nemotron`: NVIDIA's Nemotron streaming model. [Experimental]
 
 **Full Model URL:**
@@ -188,7 +193,8 @@ ctrlspeak --model canary         # Multilingual with punctuation
 ctrlspeak --model canary-180m    # The smaller Canary model
 ctrlspeak --model canary-v2
 ctrlspeak --model whisper        # OpenAI's model
-ctrlspeak --cohere               # Shortcut for Cohere on MLX (default)
+ctrlspeak --model cohere-nano    # Cohere Transcribe 2.0 Nano (default)
+ctrlspeak --cohere               # Shortcut for Cohere 03-2026 on MLX
 ctrlspeak --model cohere         # Cohere Transcribe on MLX
 ctrlspeak --model parakeet-mlx   # MLX-accelerated model
 ctrlspeak --model nemotron       # Streaming (experimental)
@@ -248,7 +254,7 @@ rm ~/.ctrlspeak/history.db
 ctrlspeak [OPTIONS]
 
 Options:
-  --model MODEL           Select speech recognition model (default: cohere)
+  --model MODEL           Select speech recognition model (default: cohere-nano)
   --list-models           Show all available models
   --no-history            Disable transcription history saving
   --history-db PATH       Custom path for history database
@@ -274,8 +280,9 @@ Examples:
 4. **Canary (NVIDIA)** - `nvidia/canary-180m-flash`
 5. **Canary (NVIDIA)** - `nvidia/canary-1b-v2`
 6. **Whisper (OpenAI)** - `openai/whisper-large-v3`
-7. **Cohere (Apple Silicon MLX)** - `CohereLabs/cohere-transcribe-03-2026` (Default)
-8. **Nemotron (NVIDIA)** - `nvidia/nemotron-speech-streaming-en-0.6b` [Experimental, Streaming]
+7. **Cohere (Apple Silicon MLX)** - `CohereLabs/cohere-transcribe-03-2026`
+8. **Cohere Nano (Apple GPU)** - `CohereLabs/cohere-transcribe-2.0-nano` (Default)
+9. **Nemotron (NVIDIA)** - `nvidia/nemotron-speech-streaming-en-0.6b` [Experimental, Streaming]
 
 ## Performance Comparison
 
@@ -289,6 +296,7 @@ Examples:
 | **`canary-180m-flash`** | NeMo (NVIDIA) | 6.16 | 3.20 | "Well, I don't wish to see it any more, observed Phoebe, turning away her eyes. It is certainly very like the old portrait." |
 | **`whisper-large-v3`** | Transformers (OpenAI) | 5.44 | 2.53 | "Well, I don't wish to see it any more, observed Phoebe, turning away her eyes. It is certainly very like the old portrait." |
 | **`cohere-transcribe-03-2026`** | MLX (Apple Silicon) | 1.10 | 1.29 | "Well, I don't wish to see it any more observed Phoebe turning away her eyes. It is certainly very like the old portrait." |
+| **`cohere-transcribe-2.0-nano`** | Transformers (Apple GPU) | 5.2 | 0.20 | "Well, I don't wish to see it any more," observed Phoebe, turning away her eyes. It is certainly very like the old portrait." |
 
 *Testing performed on a MacBook Pro (M2 Max) with a 7-second audio file (`test.wav`). Your results may vary.*
 
@@ -301,7 +309,7 @@ The **Nemotron** model uses real-time streaming transcription where text appears
 - **Streaming (Nemotron)**: Text appears incrementally during speech. Lower accuracy due to limited context - may miss or misinterpret phrases.
 - **Batch (Parakeet, etc.)**: Transcription happens after recording stops. Higher accuracy because the model has the full audio context.
 
-For most users, the default **Cohere MLX** model or **Parakeet MLX** provides the best balance of speed and accuracy.
+For most users, the default **Cohere Nano** model provides the best balance of speed and accuracy. **Parakeet MLX** starts faster.
 
 ## Permissions
 

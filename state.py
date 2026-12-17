@@ -20,6 +20,7 @@ NVIDIA_CANARY_V2 = "nvidia/canary-1b-v2"
 NVIDIA_NEMOTRON_STREAMING = "nvidia/nemotron-speech-streaming-en-0.6b"
 OPENAI_WHISPER_V3 = "openai/whisper-large-v3"
 COHERE_TRANSCRIBE = "CohereLabs/cohere-transcribe-03-2026"
+COHERE_TRANSCRIBE_2_NANO = "CohereLabs/cohere-transcribe-2.0-nano"
 
 # Set of all known/supported models
 KNOWN_MODELS = {
@@ -33,6 +34,7 @@ KNOWN_MODELS = {
     NVIDIA_NEMOTRON_STREAMING,
     OPENAI_WHISPER_V3,
     COHERE_TRANSCRIBE,
+    COHERE_TRANSCRIBE_2_NANO,
 }
 
 audio_manager = None

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ctrlspeak"
-version = "1.9.0"
+version = "1.10.0"
 description = "Minimal speech-to-text utility for macOS"
 readme = "README.md"
 authors = [
@@ -55,6 +55,9 @@ nvidia = [
 whisper = [
     "transformers>=4.43.0",
     "accelerate>=0.30.0",
+]
+cohere-nano = [
+    "transformers>=5.27.1",
 ]
 cohere = [
     "transformers>=5.4.0",

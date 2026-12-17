@@ -104,6 +104,10 @@ class ModelFactory:
             except ImportError as e:
                 raise ImportError("Failed to import Cohere model.") from e
                 
+        elif backend == "transformers_cohere_nano":
+            from models.cohere_nano import CohereNanoModel
+            return CohereNanoModel(model_name=meta.repo_id, **kwargs)
+
         elif backend == "mlx_cohere":
             if sys.platform != "darwin" or platform.machine() != "arm64":
                 logger.error("MLX models are only supported on Apple Silicon (macOS arm64).")
