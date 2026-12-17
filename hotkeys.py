@@ -109,7 +109,7 @@ def on_activate():
                 duration_seconds = time.time() - state.recording_start_time
                 state.recording_start_time = None  # Reset for next recording
 
-            logger.info(f"Final text ({len(final_text)} chars): {final_text[:100]}...")
+            logger.info(f"Final text: {len(final_text)} chars")
             copy_to_clipboard(final_text)
             paste_from_clipboard()
 

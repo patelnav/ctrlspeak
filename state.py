@@ -21,6 +21,7 @@ NVIDIA_NEMOTRON_STREAMING = "nvidia/nemotron-speech-streaming-en-0.6b"
 OPENAI_WHISPER_V3 = "openai/whisper-large-v3"
 COHERE_TRANSCRIBE = "CohereLabs/cohere-transcribe-03-2026"
 COHERE_TRANSCRIBE_2_NANO = "CohereLabs/cohere-transcribe-2.0-nano"
+COHERE_TRANSCRIBE_2 = "CohereLabs/cohere-transcribe-2.0"
 
 # Set of all known/supported models
 KNOWN_MODELS = {
@@ -35,6 +36,7 @@ KNOWN_MODELS = {
     OPENAI_WHISPER_V3,
     COHERE_TRANSCRIBE,
     COHERE_TRANSCRIBE_2_NANO,
+    COHERE_TRANSCRIBE_2,
 }
 
 audio_manager = None
@@ -48,6 +50,7 @@ transcription_worker_thread = None
 main_loop_active = True
 
 keyboard_manager = None
+screen_context = None  # collects on-screen names during a recording, for models that accept keywords
 
 device = None
 

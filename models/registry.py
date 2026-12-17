@@ -26,6 +26,7 @@ MODEL_REGISTRY: Dict[str, ModelMetadata] = {
     "whisper": ModelMetadata("whisper", state.OPENAI_WHISPER_V3, "transformers_whisper", "Whisper Large V3", "transformers", True, False, "mps/cuda/cpu"),
     "cohere": ModelMetadata("cohere", state.COHERE_TRANSCRIBE, "mlx_cohere", "Cohere Transcribe 03-2026 (Apple Silicon)", "cohere-mlx", False, False, "mps"),
     "cohere-nano": ModelMetadata("cohere-nano", state.COHERE_TRANSCRIBE_2_NANO, "transformers_cohere_nano", "Cohere Transcribe 2.0 Nano (Apple GPU)", "cohere-nano", False, False, "mps"),
+    "cohere-context": ModelMetadata("cohere-context", state.COHERE_TRANSCRIBE_2, "transformers_cohere_context", "Cohere Transcribe 2.0 2B, spells names from your screen (Apple GPU)", "cohere-nano", False, False, "mps"),
 }
 
 def get_model_metadata(alias_or_repo_id: str) -> Optional[ModelMetadata]:

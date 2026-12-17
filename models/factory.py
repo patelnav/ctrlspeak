@@ -108,6 +108,10 @@ class ModelFactory:
             from models.cohere_nano import CohereNanoModel
             return CohereNanoModel(model_name=meta.repo_id, **kwargs)
 
+        elif backend == "transformers_cohere_context":
+            from models.cohere_context import CohereContextModel
+            return CohereContextModel(model_name=meta.repo_id, **kwargs)
+
         elif backend == "mlx_cohere":
             if sys.platform != "darwin" or platform.machine() != "arm64":
                 logger.error("MLX models are only supported on Apple Silicon (macOS arm64).")

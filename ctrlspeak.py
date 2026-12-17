@@ -164,7 +164,7 @@ def run_app(args):
 
         state.transcription_worker_thread = threading.Thread(
             target=transcription_worker,
-            args=(state.stt_model, state.transcription_queue, state.transcribed_chunks, state.source_lang, state.target_lang),
+            args=(state.transcription_queue, state.transcribed_chunks, state.source_lang, state.target_lang),
             daemon=True,
             name="TranscriptionWorker",
         )

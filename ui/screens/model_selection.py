@@ -10,6 +10,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual import on
 
+import state
 from ..state import AppState
 from models.factory import ModelFactory
 
@@ -35,6 +36,9 @@ class ModelListItem(ListItem):
 
         # Show alias and full name
         model_text = f"[cyan]{model_alias}[/cyan] → {model_full_name}"
+
+        if model_alias == "cohere-context":
+            model_text += " [yellow](reads text in the front window while you record)[/yellow]"
 
         if is_loaded:
             model_text += " [green][LOADED][/green]"
@@ -132,6 +136,11 @@ class ModelSelectionScreen(Screen):
         # Prevent selection during recording
         if self.app_state.is_recording:
             self.app.notify("Cannot switch models while recording", severity="warning")
+            return
+
+        # The worker uses the loaded model, so a switch now would lose the last words
+        if state.transcription_queue.unfinished_tasks:
+            self.app.notify("Wait until the last recording is transcribed", severity="warning")
             return
 
         # Prevent selection if already loading a model

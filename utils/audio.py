@@ -17,6 +17,8 @@ from rich.style import Style
 from rich.live import Live
 from rich.text import Text
 from rich import print as rprint
+
+import state
 # Phase 1: Remove direct import from ctrlspeak
 # from ctrlspeak import transcription_queue 
 
@@ -290,7 +292,7 @@ class AudioManager:
                     if segment_duration_s >= self.MIN_CHUNK_DURATION_S:
                          logger.info(f"Queueing segment of {segment_duration_s:.2f}s for transcription.")
                          try:
-                             self.transcription_queue.put(segment_data)
+                             self._queue_segment(segment_data)
                          except Exception as q_e:
                              logger.error(f"Error putting segment onto queue: {q_e}")
                     else:
@@ -333,8 +335,27 @@ class AudioManager:
         self.reset_collected_audio() # Now resets buffer and silence state
         self.set_is_collecting(True) # This also starts the timer/live display
         # Beep now played in ctrlspeak.py
+
+        if getattr(state.stt_model, "accepts_keywords", False):
+            from utils.screen_context import ScreenContext
+            state.screen_context = ScreenContext()
+            state.screen_context.start()
     
+    def _queue_segment(self, samples):
+        """Queue audio with the keywords on screen right now, so a later window switch cannot change them."""
+        context = state.screen_context
+        self.transcription_queue.put((samples, context.keywords() if context else ()))
+
     def stop_recording(self):
+        """Stop recording, queue the last segment, and forget what was on the screen."""
+        try:
+            self._finish_recording()
+        finally:
+            if state.screen_context:
+                state.screen_context.stop()
+                state.screen_context = None
+
+    def _finish_recording(self):
         """Stop recording and queue the FINAL collected audio segment (Phase 3)"""
         if not self.is_collecting:
             logger.warning("stop_recording called but not collecting.")
@@ -355,7 +376,7 @@ class AudioManager:
                 # Check minimum length for the final segment
                 if segment_duration_s >= self.MIN_CHUNK_DURATION_S:
                     logger.info(f"Queueing final segment of {segment_duration_s:.2f}s for transcription.")
-                    self.transcription_queue.put(segment_data)
+                    self._queue_segment(segment_data)
                 else:
                     logger.info(f"Skipping short final segment ({segment_duration_s:.2f}s) below minimum duration {self.MIN_CHUNK_DURATION_S}s.")
                     

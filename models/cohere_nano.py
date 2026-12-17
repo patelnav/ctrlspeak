@@ -14,6 +14,8 @@ SAMPLE_RATE = 16000
 
 
 class CohereNanoModel(BaseSTTModel):
+    accepts_keywords = False
+
     def __init__(self, model_name="CohereLabs/cohere-transcribe-2.0-nano", device=None, verbose=False, **kwargs):
         if device is None:
             device = torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
@@ -39,7 +41,7 @@ class CohereNanoModel(BaseSTTModel):
         self._transcribe_samples(np.zeros(SAMPLE_RATE, dtype=np.float32), "en")
         logger.info("Cohere Nano loaded.")
 
-    def _transcribe_samples(self, samples: np.ndarray, language: str) -> str:
+    def _transcribe_samples(self, samples: np.ndarray, language: str, keywords=None) -> str:
         inputs = self.processor.apply_transcription_request(samples, language=language, transcript_mode="clean")
         chunk_index = inputs.get("audio_chunk_index")
         inputs = inputs.to(self.device, dtype=self.backend_model.dtype)
@@ -48,7 +50,7 @@ class CohereNanoModel(BaseSTTModel):
         decode_kwargs = {} if chunk_index is None else {"audio_chunk_index": chunk_index}
         return self.processor.decode(output, skip_special_tokens=True, **decode_kwargs)[0]
 
-    def transcribe_batch(self, audio_paths: List[str], source_lang: str = "en", target_lang: str = "en", **kwargs) -> List[str]:
+    def transcribe_batch(self, audio_paths: List[str], source_lang: str = "en", target_lang: str = "en", keywords=None, **kwargs) -> List[str]:
         if source_lang.lower() != target_lang.lower():
             raise ValueError("Cohere Nano does not support translation. target_lang must match source_lang.")
         if self.processor is None or self.backend_model is None:
@@ -59,5 +61,5 @@ class CohereNanoModel(BaseSTTModel):
             samples, rate = sf.read(path, dtype="float32")
             if rate != SAMPLE_RATE or samples.ndim != 1:
                 raise ValueError(f"Cohere Nano expects 16 kHz mono audio, got {rate} Hz with shape {samples.shape}")
-            results.append(self._clean_text(self._transcribe_samples(samples, source_lang.lower())))
+            results.append(self._clean_text(self._transcribe_samples(samples, source_lang.lower(), keywords)))
         return results

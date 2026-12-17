@@ -140,6 +140,7 @@ ctrlSPEAK uses open-source speech recognition models:
 - **Canary (180M)**: NVIDIA NeMo's `nvidia/canary-180m-flash` multilingual model, smaller and less accurate. Requires `requirements-nvidia.txt`.
 - **Whisper** (optional): OpenAI's `openai/whisper-large-v3` model. A fast, accurate, and powerful model that includes excellent punctuation and capitalization. Requires `requirements-whisper.txt`.
 - **Cohere Nano** (default): `CohereLabs/cohere-transcribe-2.0-nano`, Cohere's 450M-parameter model, on the Apple GPU through Transformers. Use `cohere-nano`. Requires `requirements-cohere-nano.txt`. No Hugging Face login needed.
+- **Cohere with screen context** (`cohere-context`) [Experimental]: `CohereLabs/cohere-transcribe-2.0` (2B parameters) with Diarize's [context LoRA](https://huggingface.co/diarize-io/cohere-transcribe-2.0-context-lora). Spells the names on your screen correctly. See [Screen context](#screen-context). Needs about 5 GB of memory. Requires `requirements-cohere-nano.txt`.
 - **Cohere**: `CohereLabs/cohere-transcribe-03-2026` on the Apple Silicon MLX backend. Use `cohere` or the `--cohere` shortcut. Requires `requirements-cohere-mlx.txt`. The weights are gated: accept the terms on the [model page](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026), then run `hf auth login`.
 - **Cohere (reference backend)**: The direct PyTorch/Transformers implementation remains in the repo as a reference path for development and comparison. It runs CPU-first and requires `requirements-cohere.txt`, but it is not exposed as a normal model shortcut.
 - **Nemotron (Streaming)** [Experimental]: NVIDIA's `nvidia/nemotron-speech-streaming-en-0.6b` streaming model with real-time transcription. Text appears as you speak. Requires `requirements-nvidia.txt`.
@@ -147,6 +148,16 @@ ctrlSPEAK uses open-source speech recognition models:
 **Note:** The `nvidia/parakeet-tdt-1.1b` model is also available for testing, but it is not recommended for general use as it lacks punctuation and is slower than the `0.6b` model. Requires `requirements-nvidia.txt`.
 
 The models are automatically downloaded from HuggingFace the first time you use them.
+
+### Screen context
+
+With `ctrlspeak --model cohere-context`, ctrlSPEAK reads the visible text of the front window while you record, picks up to 20 names (people, products, companies), and gives them to the model so it spells them the same way.
+
+- It uses the macOS Accessibility permission that ctrlSPEAK already has. It takes no screenshots.
+- It reads only while you record, and only with this model.
+- The text and the names stay in memory on your Mac and are gone when the recording ends.
+- It skips password fields and common password managers.
+- It does not write code names with underscores: "transcribe batch" does not become `transcribe_batch`.
 
 ### Listing Supported Models
 
@@ -173,6 +184,7 @@ You can select a model using the `--model` flag. You can use either the full mod
 *   `canary-180m`: NVIDIA's Canary 180M Flash model.
 *   `whisper`: OpenAI's Whisper v3 model.
 *   `cohere-nano`: Cohere Transcribe 2.0 Nano on the Apple GPU. (Default)
+*   `cohere-context`: Cohere Transcribe 2.0 that spells the names on your screen. [Experimental]
 *   `cohere`: Cohere Transcribe 03-2026 on the Apple Silicon MLX backend.
 *   `nemotron`: NVIDIA's Nemotron streaming model. [Experimental]
 

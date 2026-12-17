@@ -1,5 +1,5 @@
 # Core dependencies
-torch>=2.0.0
+torch>=2.0.0,<2.16  # 2.16 removed torch.jit.load, which Silero VAD needs: without it no speech is detected
 torchaudio
 numpy
 
